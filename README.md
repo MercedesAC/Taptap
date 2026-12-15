@@ -8,7 +8,7 @@ Turns daily ad-exchange event files (JSON Lines) into hourly metrics, one CSV pe
 
 ## Install
 ```bash
-git clone <https://github.com/MercedesAC/Taptap>  
+git clone https://github.com/MercedesAC/Taptap
 ```
 No other install step is needed.
 
