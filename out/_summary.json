@@ -1,0 +1,45 @@
+{
+  "by_date": {
+    "2026-09-01": {
+      "bid_requests": 2227,
+      "clicks": 31,
+      "ctr": "0.070776",
+      "impressions": 438,
+      "spend_eur": "216.191400"
+    },
+    "2026-09-02": {
+      "bid_requests": 2209,
+      "clicks": 35,
+      "ctr": "0.079186",
+      "impressions": 442,
+      "spend_eur": "223.598600"
+    },
+    "2026-09-03": {
+      "bid_requests": 2301,
+      "clicks": 38,
+      "ctr": "0.079332",
+      "impressions": 479,
+      "spend_eur": "240.317400"
+    }
+  },
+  "events_accepted": 8200,
+  "files_skipped": 0,
+  "rejects_by_reason": {
+    "duplicate": 125,
+    "invalid_json": 12,
+    "invalid_price": 21,
+    "invalid_ts": 16,
+    "missing_event_id": 4,
+    "non_positive_price": 2,
+    "ts_out_of_window": 2,
+    "unknown_event_type": 6
+  },
+  "rows_rejected": 188,
+  "totals": {
+    "bid_requests": 6737,
+    "clicks": 104,
+    "ctr": "0.076527",
+    "impressions": 1359,
+    "spend_eur": "680.107400"
+  }
+}
