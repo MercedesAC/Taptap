@@ -48,18 +48,17 @@ INTEGER_RE = re.compile(r"^[+-]?\d+$")
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 MIN_DT = datetime.min.replace(tzinfo=timezone.utc)
-MIN_YEAR, MAX_YEAR = 2000, 2100  # timestamps outside this range are garbage
+MIN_YEAR, MAX_YEAR = 2000, 2100
 SIX_PLACES = Decimal("0.000001")
 
-# Plausibility window from the brief: [2026-08-25T00:00:00Z, 2026-09-10T00:00:00Z)
+
 WINDOW_START = datetime(2026, 8, 25, tzinfo=timezone.utc)
 WINDOW_END = datetime(2026, 9, 10, tzinfo=timezone.utc)
 
-# Markets we operate in. Everything else (including missing) becomes "XX".
+
 MARKETS = {"ES", "FR", "IT", "PT", "DE", "GB"}
 OTHER_MARKET = "XX"
-# Spelling variants, keyed by casefolded text. Check the real data with a
-# Counter over the raw `country` values and extend this list if needed.
+
 COUNTRY_ALIASES = {
     "spain": "ES", "españa": "ES", "espana": "ES", "esp": "ES",
     "france": "FR", "francia": "FR", "fra": "FR",
@@ -259,7 +258,7 @@ def clean_event(obj, naive_to_utc):
         return None, (event_id, "ts_out_of_window", repr(obj.get("ts")))
 
     price = None
-    if event_type == "impression":  # bid requests and clicks ignore the price
+    if event_type == "impression":
         price = parse_price(obj.get("price_micros"))
         if price is None:
             return None, (event_id, "invalid_price", repr(obj.get("price_micros")))
@@ -316,7 +315,7 @@ def read_event_file(path, label, naive_to_utc, rejects):
                     continue
                 try:
                     record, error = clean_event(obj, naive_to_utc)
-                except Exception as exc:  # safety net: never crash on a bad row
+                except Exception as exc:
                     rejects.append(make_reject(
                         label, line_no, "", "unexpected_error", type(exc).__name__, raw))
                     continue

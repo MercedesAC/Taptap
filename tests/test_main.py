@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import main as pipeline  # noqa: E402
+import main as pipeline
 
 
 # --------------------------------------------------------------------------
@@ -107,14 +107,14 @@ def utc(*args):
 @pytest.mark.parametrize(
     "value, expected",
     [
-        ("1788221478000", utc(2026, 9, 1, 0, 11, 18)),      # epoch ms as string
-        (1788221478000, utc(2026, 9, 1, 0, 11, 18)),        # epoch ms as int
-        ("1788221478", utc(2026, 9, 1, 0, 11, 18)),         # epoch seconds
-        ("2026-09-01T00:20:53Z", utc(2026, 9, 1, 0, 20, 53)),  # ISO with Z
-        ("2026-09-01T02:20:53+02:00", utc(2026, 9, 1, 0, 20, 53)),  # ISO with offset
-        ("2026-09-01 02:20:53", utc(2026, 9, 1, 0, 20, 53)),  # naive = Madrid (CEST)
-        ("  2026-09-01 02:20:53  ", utc(2026, 9, 1, 0, 20, 53)),  # whitespace
-        ("2026-01-15 10:00:00", utc(2026, 1, 15, 9, 0, 0)),  # naive in winter (CET)
+        ("1788221478000", utc(2026, 9, 1, 0, 11, 18)),
+        (1788221478000, utc(2026, 9, 1, 0, 11, 18)),
+        ("1788221478", utc(2026, 9, 1, 0, 11, 18)),
+        ("2026-09-01T00:20:53Z", utc(2026, 9, 1, 0, 20, 53)),
+        ("2026-09-01T02:20:53+02:00", utc(2026, 9, 1, 0, 20, 53)),
+        ("2026-09-01 02:20:53", utc(2026, 9, 1, 0, 20, 53)),
+        ("  2026-09-01 02:20:53  ", utc(2026, 9, 1, 0, 20, 53)),
+        ("2026-01-15 10:00:00", utc(2026, 1, 15, 9, 0, 0)),
     ],
 )
 def test_normalize_ts_valid_inputs_become_utc(value, expected):
@@ -139,16 +139,15 @@ def test_naive_timestamp_timezone_can_be_switched_to_utc():
 
 
 def test_madrid_dst_boundaries():
-    # 2026: DST starts Sun 29 Mar 01:00 UTC, ends Sun 25 Oct 01:00 UTC
-    assert pipeline.normalize_ts("2026-03-29 01:30:00") == utc(2026, 3, 29, 0, 30)   # still CET
-    assert pipeline.normalize_ts("2026-03-29 03:30:00") == utc(2026, 3, 29, 1, 30)   # now CEST
-    assert pipeline.normalize_ts("2026-10-25 01:30:00") == utc(2026, 10, 24, 23, 30)  # CEST
-    assert pipeline.normalize_ts("2026-10-25 03:30:00") == utc(2026, 10, 25, 2, 30)   # CET
+    
+    assert pipeline.normalize_ts("2026-03-29 01:30:00") == utc(2026, 3, 29, 0, 30)
+    assert pipeline.normalize_ts("2026-03-29 03:30:00") == utc(2026, 3, 29, 1, 30)
+    assert pipeline.normalize_ts("2026-10-25 01:30:00") == utc(2026, 10, 24, 23, 30)
+    assert pipeline.normalize_ts("2026-10-25 03:30:00") == utc(2026, 10, 25, 2, 30)
 
 
 def test_naive_timestamp_near_midnight_moves_to_previous_utc_day(ws):
-    # 01:30 Madrid on 1 Sep is 23:30Z on 31 Aug, so it lands in the 08-31 partition.
-    # 02:30 Madrid on 1 Sep is 00:30Z on 1 Sep, so it stays in the 09-01 partition.
+
     ws.daily("2026-09-01", [ev("a", ts="2026-09-01 01:30:00"), ev("b", ts="2026-09-01 02:30:00")])
     ws.run()
 
@@ -181,8 +180,8 @@ def test_dedup_same_event_id_with_different_timestamp_is_still_a_duplicate(ws):
     ])
     ws.run()
     rows = ws.metrics("2026-09-01")
-    assert len(rows) == 1                      # only one copy survived...
-    assert rows[0]["hour_utc"] == "15"         # ...the one ingested last
+    assert len(rows) == 1
+    assert rows[0]["hour_utc"] == "15"
     assert ws.reasons() == ["duplicate"]
 
 
@@ -197,15 +196,14 @@ def test_dedup_across_daily_and_late_delivery_files(ws):
 def test_dedup_tie_on_ingested_at_keeps_first_seen(ws):
     ws.daily("2026-09-01", [
         ev("t", ts="2026-09-01T08:00:00Z"),
-        ev("t", ts="2026-09-01T09:00:00Z"),   # same ingested_at as the first
+        ev("t", ts="2026-09-01T09:00:00Z"),
     ])
     ws.run()
     assert [r["hour_utc"] for r in ws.metrics("2026-09-01")] == ["8"]
 
 
 def test_same_event_in_daily_and_late_file_is_counted_once(ws):
-    # a byte-identical redelivery of an earlier-day event, in a later daily file
-    # and again in the late-delivery folder
+
     ws.daily("2026-09-01", [ev("x", ts="2026-08-30T10:00:00Z")])
     ws.late_file("late.jsonl", [ev("x", ts="2026-08-30T10:00:00Z")])
     ws.run()
@@ -215,8 +213,7 @@ def test_same_event_in_daily_and_late_file_is_counted_once(ws):
 
 
 def test_dedup_prefers_valid_copy_over_rejected_copy(ws):
-    # the first copy is rejected for a bad price, so it never competes in dedup
-    # and the valid copy in the late file must survive
+
     ws.daily("2026-09-01", [
         ev("x", "impression", ts="2026-08-30T10:00:00Z", price_micros="abc"),
     ])
@@ -235,7 +232,7 @@ def test_dedup_prefers_valid_copy_over_rejected_copy(ws):
 # 2b. late events belong to their own UTC date, not to the file they arrive in
 # --------------------------------------------------------------------------
 def test_late_event_in_daily_file_goes_to_its_own_date_partition(ws):
-    # the 09-02 file also contains an event that happened on 09-01
+
     ws.daily("2026-09-02", [
         ev("on_time", ts="2026-09-02T10:00:00Z"),
         ev("late", ts="2026-09-01T23:30:00Z"),
@@ -249,20 +246,19 @@ def test_late_event_in_daily_file_goes_to_its_own_date_partition(ws):
 # --------------------------------------------------------------------------
 # 3. plausibility window [2026-08-25T00:00:00Z, 2026-09-10T00:00:00Z)
 # --------------------------------------------------------------------------
-# These tests use late-delivery files so they exercise the window rule in
-# isolation from the daily-file naming.
+
 @pytest.mark.parametrize(
     "ts, accepted",
     [
-        ("2026-08-25T00:00:00Z", True),     # window start is inclusive
-        ("2026-08-24T23:59:59Z", False),    # one second before the start
-        ("2026-09-09T23:59:59Z", True),     # one second before the end
-        ("2026-09-10T00:00:00Z", False),    # window end is exclusive
-        ("2020-01-01T00:00:00Z", False),    # far in the past
-        ("2030-01-01T00:00:00Z", False),    # far in the future
-        ("2026-08-25 02:00:00", True),      # naive Madrid 02:00 = 00:00Z, on the boundary
-        ("2026-08-25 01:59:59", False),     # naive Madrid 01:59:59 = 23:59:59Z on 08-24
-        ("2026-09-10 02:00:00", False),     # naive Madrid 02:00 on 09-10 = 00:00Z, excluded
+        ("2026-08-25T00:00:00Z", True),
+        ("2026-08-24T23:59:59Z", False),
+        ("2026-09-09T23:59:59Z", True),
+        ("2026-09-10T00:00:00Z", False),
+        ("2020-01-01T00:00:00Z", False),
+        ("2030-01-01T00:00:00Z", False),
+        ("2026-08-25 02:00:00", True),
+        ("2026-08-25 01:59:59", False),
+        ("2026-09-10 02:00:00", False),
     ],
 )
 def test_plausibility_window_boundaries(ws, ts, accepted):
@@ -308,8 +304,8 @@ def test_out_of_window_impression_adds_no_spend(ws):
 
 def test_dedup_keeps_in_window_copy_when_other_copy_is_out_of_window(ws):
     ws.late_file("late.jsonl", [
-        ev("x", ts="2026-08-01T10:00:00Z"),   # out of window, rejected before dedup
-        ev("x", ts="2026-09-01T10:00:00Z"),   # valid copy must survive
+        ev("x", ts="2026-08-01T10:00:00Z"),
+        ev("x", ts="2026-09-01T10:00:00Z"),
     ])
     ws.run()
     assert [r["hour_utc"] for r in ws.metrics("2026-09-01")] == ["10"]
@@ -323,16 +319,16 @@ def test_dedup_keeps_in_window_copy_when_other_copy_is_out_of_window(ws):
     "value, expected",
     [
         ("ES", "ES"), ("FR", "FR"), ("IT", "IT"),
-        ("PT", "PT"), ("DE", "DE"), ("GB", "GB"),      # the six markets, unchanged
-        ("es", "ES"), ("Fr", "FR"), ("  pt  ", "PT"),  # case and whitespace
+        ("PT", "PT"), ("DE", "DE"), ("GB", "GB"),
+        ("es", "ES"), ("Fr", "FR"), ("  pt  ", "PT"),
         ("Spain", "ES"), ("España", "ES"), ("espana", "ES"),
         ("France", "FR"), ("Italy", "IT"), ("Portugal", "PT"),
         ("Germany", "DE"), ("Deutschland", "DE"),
         ("UK", "GB"), ("uk", "GB"), ("GBR", "GB"),
         ("United Kingdom", "GB"), ("Great Britain", "GB"),
-        ("US", "XX"), ("MX", "XX"), ("Narnia", "XX"),   # not our markets
-        ("", "XX"), ("   ", "XX"), (None, "XX"),        # missing values
-        (34, "XX"), (True, "XX"), ([], "XX"),           # wrong types
+        ("US", "XX"), ("MX", "XX"), ("Narnia", "XX"),
+        ("", "XX"), ("   ", "XX"), (None, "XX"),
+        (34, "XX"), (True, "XX"), ([], "XX"),
     ],
 )
 def test_normalize_country(value, expected):
@@ -350,9 +346,9 @@ def test_unknown_and_missing_countries_are_bucketed_as_xx_not_dropped(ws):
     ws.run()
     by_country = {r["country"]: r for r in ws.metrics("2026-09-01")}
     assert sorted(by_country) == ["ES", "XX"]
-    assert by_country["ES"]["bid_requests"] == "2"    # "es" and "Spain"
-    assert by_country["XX"]["bid_requests"] == "3"    # "US", missing and empty
-    assert "invalid_country" not in ws.reasons()      # nothing is rejected for country
+    assert by_country["ES"]["bid_requests"] == "2"
+    assert by_country["XX"]["bid_requests"] == "3"
+    assert "invalid_country" not in ws.reasons()
 
 
 def test_country_spelling_variants_merge_into_one_row(ws):
