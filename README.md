@@ -1,6 +1,4 @@
-# Hourly metrics pipeline
-
-Turns daily ad-exchange event files (JSON Lines) into hourly metrics, one CSV per UTC date. Python standard library only, no third-party packages.
+# codetest-data
 
 ## Requirements
 - Python 3.12 or newer. Nothing else is needed to run the pipeline.
